@@ -1,0 +1,92 @@
+#开发环境配置
+server:
+  port: 8001
+  address: 0.0.0.0
+
+
+sa-token:
+  # token 名称（同时也是 cookie 名称）
+  token-name: satoken
+  # token 有效期（单位：秒） 默认30天，-1 代表永久有效（建议设置为24小时）
+  timeout: 86400
+  # token 最低活跃频率（单位：秒），如果 token 超过此时间没有访问系统就会被冻结，默认-1 代表不限制，永不冻结（建议设置为2小时）
+  active-timeout: -1
+  # 是否允许同一账号多地同时登录 （为 true 时允许一起登录, 为 false 时新登录挤掉旧登录）
+  is-concurrent: true
+  # 在多人登录同一账号时，是否共用一个 token （为 true 时所有登录共用一个 token, 为 false 时每次登录新建一个 token）
+  is-share: true
+  # token 风格（默认可取值：uuid、simple-uuid、random-32、random-64、random-128、tik）
+  token-style: simple-uuid
+  # 是否输出操作日志
+  is-log: true
+
+spring:
+  main:
+    banner-mode: off
+  application:
+    name: spring-boot-scaffold
+  datasource:
+#    url: jdbc:postgresql://localhost:5432/scaffold?serverTimezone=Asia/Shanghai&useSSL=false
+    url: "${DB_URL:jdbc:postgresql://localhost:5432/scaffold?serverTimezone=Asia/Shanghai&useSSL=false}"
+    username: "${DB_USERNAME:postgres}"
+    password: "${DB_PASSWORD:}"
+    driver-class-name: org.postgresql.Driver
+    druid:
+      initial-size: 20
+      min-idle: 20
+      max-active: 100
+      max-wait: 10000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+  data:
+    redis:
+      database: 1
+#      host: 127.0.0.1
+      host: "${REDIS_HOST:localhost}"
+      port: 6379
+      password: "${REDIS_PASSWORD:}"
+      timeout: 10s
+      lettuce:
+        pool:
+          # 连接池最大连接数
+          max-active: 200
+          # 连接池最大阻塞等待时间（使用负值表示没有限制）
+          max-wait: -1ms
+          # 连接池中的最大空闲连接
+          max-idle: 10
+          # 连接池中的最小空闲连接
+          min-idle: 0
+
+
+
+# MyBatis-Flex 配置
+mybatis-flex:
+  configuration:
+    # 开启驼峰映射
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath*:mapper/**/*.xml
+
+
+captcha:
+  expiration: 20
+
+# langchain4j 配置
+langchain4j:
+  llm:
+    api-key: "${DASHSCOPE_API_KEY:}"
+    chat-model-name: qwen-max
+    embedding-model-name: text-embedding-v2
+
+  # 配置 pgvector 向量数据库
+  pgvector:
+    host: "${PGVECTOR_HOST:localhost}"
+    port: 5432
+    database: scaffold
+    username: "${PGVECTOR_USERNAME:postgres}"
+    password: "${PGVECTOR_PASSWORD:}"
+    table-name: vector_store
+    dimension: 1536
